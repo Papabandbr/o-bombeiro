@@ -249,7 +249,10 @@ window.addEventListener('DOMContentLoaded', () => {
         if (rezaDoPatio) equipamento.etapaPatio = 'rezouPatio';
         // a compra de Natal que não cumpriu a quest 2 (equip.quest2 'fracasso') também trava o
         // jogo salvo: o que vem é a bronca do sargento e o fim de jogo
-        if (!CentralRadio.ligada() && (!emTreinamento(equipamento) || primeiraReza || rezaDoPatio)
+        // durante a missão (em qualquer sala de uma fase, também ao refazê-la pela medalha),
+        // rezar nunca salva
+        const emMissao = /^fase-/.test(Fase.nomeDoMapa());
+        if (!CentralRadio.ligada() && !emMissao && (!emTreinamento(equipamento) || primeiraReza || rezaDoPatio)
           && equipamento.quest2 !== 'fracasso') {
           Missoes.rezar();
           // de soldado para cima, rezar depois de atender a missão libera a partida pela recepção
