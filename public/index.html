@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>O Bombeiro</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #101018;
+    overscroll-behavior: none;
+    touch-action: none;
+  }
+
+  #tela {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+
+  #jogo {
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  #controles {
+    display: none; /* só em tela de toque (classe "toque" no body, ver input.js) */
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ---------- celular: direcional à esquerda; A, B e START à direita ---------- */
+  body.toque {
+    --d: clamp(40px, 12vmin, 54px); /* o tamanho de um braço do direcional */
+    --lado: calc(var(--d) * 3 + 14px); /* a faixa de cada lado da tela, deitado */
+    --sl: env(safe-area-inset-left, 0px);
+    --sr: env(safe-area-inset-right, 0px);
+    --st: env(safe-area-inset-top, 0px);
+    --sb: env(safe-area-inset-bottom, 0px);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body.toque #controles { display: block; }
+
+  body.toque #tela {
+    position: fixed;
+    height: auto;
+    top: var(--st);
+    bottom: var(--sb);
+    left: calc(var(--lado) + var(--sl));
+    right: calc(var(--lado) + var(--sr));
+  }
+
+  /* em pé: o jogo em cima, os controles embaixo */
+  @media (orientation: portrait) {
+    body.toque { --d: clamp(40px, 14vw, 60px); }
+    body.toque #tela { left: 0; right: 0; bottom: calc(var(--d) * 4.6 + var(--sb)); }
+  }
+
+  .botao {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background: #2a2a3a;
+    color: #f8f8f8;
+    font: bold 20px monospace;
+    box-shadow: 0 0 0 3px #101018, inset -4px -4px 0 #181824, inset 4px 4px 0 #4a4a60;
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .botao.apertado {
+    box-shadow: 0 0 0 3px #101018, inset 4px 4px 0 #181824, inset -4px -4px 0 #4a4a60;
+  }
+
+  /* o direcional é uma peça só: o polegar desliza de uma seta para a outra */
+  #direcional {
+    position: absolute;
+    left: calc(8px + var(--sl));
+    bottom: calc(var(--d) * 0.35 + var(--sb));
+    width: calc(var(--d) * 3);
+    height: calc(var(--d) * 3);
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  #direcional .botao, #direcional .centro {
+    width: var(--d);
+    height: var(--d);
+    pointer-events: none;
+  }
+
+  #direcional .centro { position: absolute; left: var(--d); top: var(--d); background: #2a2a3a; }
+  #btn-up    { left: var(--d); top: 0; }
+  #btn-down  { left: var(--d); top: calc(var(--d) * 2); }
+  #btn-left  { left: 0; top: var(--d); }
+  #btn-right { left: calc(var(--d) * 2); top: var(--d); }
+
+  .botao.redondo {
+    width: calc(var(--d) * 1.35);
+    height: calc(var(--d) * 1.35);
+    border-radius: 50%;
+    font: bold 22px monospace;
+    background: #c83028;
+    box-shadow: 0 0 0 3px #101018, inset -4px -4px 0 #8c1c18, inset 4px 4px 0 #f06050;
+  }
+
+  .botao.redondo.apertado {
+    box-shadow: 0 0 0 3px #101018, inset 4px 4px 0 #8c1c18, inset -4px -4px 0 #f06050;
+  }
+
+  #btn-a { right: calc(6px + var(--sr)); bottom: calc(var(--d) * 1.9 + var(--sb)); }
+  #btn-b { right: calc(var(--d) * 1.45 + 6px + var(--sr)); bottom: calc(var(--d) * 0.6 + var(--sb)); }
+
+  #btn-start {
+    right: calc(var(--d) * 0.6 + var(--sr));
+    bottom: calc(var(--d) * 3.65 + var(--sb));
+    width: calc(var(--d) * 1.8);
+    height: calc(var(--d) * 0.65);
+    border-radius: 999px;
+    font: bold 12px monospace;
+    letter-spacing: 1px;
+  }
+
+  /* "Sair do jogo?": a confirmação da seta de voltar */
+  #sair {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 8, 16, 0.85);
+    font-family: monospace;
+    text-align: center;
+    color: #f8f8f8;
+  }
+
+  #sair[hidden] { display: none; }
+
+  #sair .quadro {
+    max-width: 300px;
+    margin: 12px;
+    padding: 16px;
+    background: #2a2a3a;
+    box-shadow: 0 0 0 3px #101018, 0 0 0 6px #f8d030;
+  }
+
+  #sair p { margin: 0 0 14px; font-size: 14px; line-height: 1.4; }
+  #sair strong { display: block; margin-bottom: 6px; font-size: 18px; color: #f8d030; }
+
+  #sair button {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border: 0;
+    font: bold 15px monospace;
+    color: #f8f8f8;
+    background: #4a4a60;
+  }
+
+  #sair #sair-nao { background: #c83028; }
+</style>
+</head>
+<body>
+  <div id="tela">
+    <canvas id="jogo"></canvas>
+  </div>
+
+  <div id="controles">
+    <div id="direcional">
+      <div class="botao" id="btn-up">▲</div>
+      <div class="botao" id="btn-left">◀</div>
+      <div class="centro"></div>
+      <div class="botao" id="btn-right">▶</div>
+      <div class="botao" id="btn-down">▼</div>
+    </div>
+    <div class="botao redondo" id="btn-b">B</div>
+    <div class="botao redondo" id="btn-a">A</div>
+    <div class="botao" id="btn-start">START</div>
+  </div>
+
+  <div id="sair" hidden>
+    <div class="quadro">
+      <p id="sair-texto"><strong>Sair do jogo?</strong>O que não foi salvo no terço será perdido.</p>
+      <button type="button" id="sair-nao">Continuar jogando</button>
+      <button type="button" id="sair-sim">Sair</button>
+    </div>
+  </div>
+
+  <script>
+    // Confirmação antes de sair: a seta (ou o gesto) de voltar só pergunta. Para isso há duas
+    // entradas de "guarda" no histórico: a primeira volta abre a pergunta, e um toque duplo sem
+    // querer ainda não sai do jogo. O navegador só aceita as guardas depois de um toque ou tecla.
+    (function () {
+      const aviso = document.getElementById('sair');
+      const texto = document.getElementById('sair-texto');
+      const original = texto.innerHTML;
+      let saindo = false;
+
+      const nivel = () => (history.state && history.state.guarda) || 0;
+      function armar() {
+        if (saindo || !aviso.hidden) return;
+        for (let n = nivel() + 1; n <= 2; n++) history.pushState({ guarda: n }, '');
+      }
+      ['pointerup', 'touchend', 'keydown'].forEach((e) => window.addEventListener(e, armar));
+
+      function mostrar(sim) {
+        aviso.hidden = !sim;
+        window.JOGO_PARADO = sim; // o jogo espera a resposta (ver engine/main.js)
+        texto.innerHTML = original;
+      }
+
+      window.addEventListener('popstate', () => {
+        if (!saindo && nivel() < 2) mostrar(true);
+      });
+
+      document.getElementById('sair-nao').addEventListener('click', () => {
+        saindo = false;
+        mostrar(false);
+        armar();
+      });
+
+      document.getElementById('sair-sim').addEventListener('click', () => {
+        saindo = true;
+        history.go(-(nivel() + 1));
+        // se o jogo foi a primeira página da aba, não há para onde voltar
+        setTimeout(() => { texto.textContent = 'Para sair, feche esta aba.'; }, 800);
+      });
+
+      // fechar a aba ou recarregar: o próprio navegador pergunta (o iPhone não oferece isso)
+      window.addEventListener('beforeunload', (e) => {
+        if (saindo) return;
+        e.preventDefault();
+        e.returnValue = '';
+      });
+    })();
+  </script>
+
+  <script src="../src/data/constants.js"></script>
+  <script src="../src/data/paleta.js"></script>
+  <script src="../src/data/extintores.js"></script>
+  <script src="../src/engine/systems/noise.js"></script>
+  <script src="../src/engine/systems/sprites.js"></script>
+  <script src="../src/engine/systems/collision.js"></script>
+  <script src="../src/engine/systems/trilha-noturna.js"></script>
+  <script src="../src/engine/systems/trilha-banda.js"></script>
+  <script src="../src/engine/systems/trilha-aventura.js"></script>
+  <script src="../src/engine/systems/trilha-acao.js"></script>
+  <script src="../src/engine/systems/trilha-epica.js"></script>
+  <script src="../src/engine/systems/trilha-espiao.js"></script>
+  <script src="../src/engine/systems/trilha-sonho.js"></script>
+  <script src="../src/engine/systems/trilha-seca.js"></script>
+  <script src="../src/engine/systems/trilha-caminhada.js"></script>
+  <script src="../src/engine/systems/trilha.js"></script>
+  <script src="../src/engine/systems/audio.js"></script>
+  <script src="../src/engine/systems/save.js"></script>
+  <script src="../src/engine/systems/input.js"></script>
+  <script src="../src/engine/systems/particles.js"></script>
+  <script src="../src/engine/systems/jato.js"></script>
+  <script src="../src/engine/systems/fogo.js"></script>
+  <script src="../src/engine/systems/machado.js"></script>
+  <script src="../src/engine/systems/fita.js"></script>
+  <script src="../src/engine/systems/caixa.js"></script>
+  <script src="../src/engine/systems/caixa-metalica.js"></script>
+  <script src="../src/engine/systems/cartas-memoria.js"></script>
+  <script src="../src/engine/systems/porta.js"></script>
+  <script src="../src/engine/systems/portao-tela.js"></script>
+  <script src="../src/engine/systems/elevador.js"></script>
+  <script src="../src/engine/systems/lanterna.js"></script>
+  <script src="../src/engine/systems/central-radio.js"></script>
+  <script src="../src/engine/systems/sirene.js"></script>
+  <script src="../src/data/missoes.js"></script>
+  <script src="../src/data/loja-rondon.js"></script>
+  <script src="../src/data/ligacoes-recruta.js"></script>
+  <script src="../src/engine/systems/missoes.js"></script>
+  <script src="../src/engine/systems/piscinas.js"></script>
+  <script src="../src/engine/systems/ratos.js"></script>
+  <script src="../src/engine/systems/equipe-apoio.js"></script>
+  <script src="../src/engine/ui/fonte.js"></script>
+  <script src="../src/data/tileset-urbano.js"></script>
+  <script src="../src/data/props-urbanos.js"></script>
+  <script src="../src/data/props-viatura.js"></script>
+  <script src="../src/data/tileset-quartel.js"></script>
+  <script src="../src/data/props-quartel.js"></script>
+  <script src="../src/data/props-biblioteca.js"></script>
+  <script src="../src/data/tileset-casa.js"></script>
+  <script src="../src/data/props-casa.js"></script>
+  <script src="../src/data/tileset-predio.js"></script>
+  <script src="../src/data/props-predio.js"></script>
+  <script src="../src/data/props-parque.js"></script>
+  <script src="../src/data/props-floresta.js"></script>
+  <script src="../src/data/props-galpao.js"></script>
+  <script src="../src/data/props-cafeteria.js"></script>
+  <script src="../src/data/frutas.js"></script>
+  <script src="../src/data/santos.js"></script>
+  <script src="../src/data/terco.js"></script>
+  <script src="../src/dialogues/oracoes.js"></script>
+  <script src="../src/dialogues/quartel.js"></script>
+  <script src="../src/dialogues/biblioteca.js"></script>
+  <script src="../src/dialogues/gato.js"></script>
+  <script src="../src/dialogues/fase-1.js"></script>
+  <script src="../src/dialogues/fase-2.js"></script>
+  <script src="../src/dialogues/fase-3.js"></script>
+  <script src="../src/dialogues/fase-4.js"></script>
+  <script src="../src/dialogues/fase-5.js"></script>
+  <script src="../src/dialogues/fase-6.js"></script>
+  <script src="../src/data/props-fabrica.js"></script>
+  <script src="../src/dialogues/fase-7.js"></script>
+  <script src="../src/data/props-petshop.js"></script>
+  <script src="../src/data/props-recarga.js"></script>
+  <script src="../src/data/props-vestiario.js"></script>
+  <script src="../src/data/props-treinamento.js"></script>
+  <script src="../src/data/musica-vigilia.js"></script>
+  <script src="../src/data/musica-prontidao.js"></script>
+  <script src="../src/data/musica-dobrado.js"></script>
+  <script src="../src/data/musica-linha-de-fogo.js"></script>
+  <script src="../src/data/musica-muralha.js"></script>
+  <script src="../src/data/musica-sigilo-absoluto.js"></script>
+  <script src="../src/data/musica-labirinto-submerso.js"></script>
+  <script src="../src/data/musica-terra-rachada.js"></script>
+  <script src="../src/data/musica-mao-estendida.js"></script>
+  <script src="../src/data/musica-bate-o-sino.js"></script>
+  <script src="../src/data/natal-quartel.js"></script>
+  <script src="../src/data/sao-floriano.js"></script>
+  <script src="../src/data/props-bombeiro-casa.js"></script>
+  <script src="../src/data/machado-magico.js"></script>
+  <script src="../src/data/props-igreja.js"></script>
+  <script src="../src/dialogues/fase-8.js"></script>
+  <script src="../src/dialogues/fase-9.js"></script>
+  <script src="../src/dialogues/fase-10.js"></script>
+  <script src="../src/dialogues/fase-11.js"></script>
+  <script src="../src/dialogues/fase-12.js"></script>
+  <script src="../src/data/props-cinema.js"></script>
+  <script src="../src/dialogues/igreja.js"></script>
+  <script src="../src/dialogues/moradora.js"></script>
+  <script src="../src/characters/player/bombeiro.js"></script>
+  <script src="../src/engine/systems/pedra-celular.js"></script>
+  <script src="../src/engine/systems/caixas-treinamento.js"></script>
+  <script src="../src/characters/npcs/npcs.js"></script>
+  <script src="../src/characters/npcs/recepcionista.js"></script>
+  <script src="../src/characters/npcs/soldado.js"></script>
+  <script src="../src/characters/npcs/recrutas.js"></script>
+  <script src="../src/characters/npcs/sargento.js"></script>
+  <script src="../src/characters/npcs/gato.js"></script>
+  <script src="../src/characters/npcs/moradora.js"></script>
+  <script src="../src/characters/npcs/porteiro.js"></script>
+  <script src="../src/characters/npcs/moradores.js"></script>
+  <script src="../src/characters/npcs/ladrao.js"></script>
+  <script src="../src/characters/npcs/guarda-parque.js"></script>
+  <script src="../src/characters/npcs/barista.js"></script>
+  <script src="../src/characters/npcs/operario.js"></script>
+  <script src="../src/characters/npcs/petshop.js"></script>
+  <script src="../src/characters/npcs/fabrica-eletronicos.js"></script>
+  <script src="../src/characters/npcs/estacao-agua.js"></script>
+  <script src="../src/characters/npcs/municipio.js"></script>
+  <script src="../src/characters/npcs/cinema.js"></script>
+  <script src="../src/characters/npcs/soldados-apoio.js"></script>
+  <script src="../src/characters/npcs/igreja.js"></script>
+  <script src="../src/maps/fase-1-rua.js"></script>
+  <script src="../src/maps/fase-1-casa-sala.js"></script>
+  <script src="../src/maps/fase-1-casa-quarto.js"></script>
+  <script src="../src/maps/fase-1f.js"></script>
+  <script src="../src/maps/apartamento-padrao.js"></script>
+  <script src="../src/maps/fase-2b.js"></script>
+  <script src="../src/maps/fase-2f.js"></script>
+  <script src="../src/maps/fase-2-rua.js"></script>
+  <script src="../src/maps/fase-2-predio.js"></script>
+  <script src="../src/maps/fase-3-parque.js"></script>
+  <script src="../src/maps/fase-4-rua.js"></script>
+  <script src="../src/maps/fase-4-galpao.js"></script>
+  <script src="../src/maps/fase-5-rua.js"></script>
+  <script src="../src/maps/fase-5-cafeteria.js"></script>
+  <script src="../src/maps/fase-6-rua.js"></script>
+  <script src="../src/maps/fase-6-fabrica.js"></script>
+  <script src="../src/maps/fase-7-rua.js"></script>
+  <script src="../src/maps/fase-7-petshop.js"></script>
+  <script src="../src/maps/fase-8-rua.js"></script>
+  <script src="../src/maps/fase-8-fabrica.js"></script>
+  <script src="../src/maps/fase-9.js"></script>
+  <script src="../src/maps/fase-9-registro.js"></script>
+  <script src="../src/maps/fase-10.js"></script>
+  <script src="../src/maps/fase-11.js"></script>
+  <script src="../src/maps/fase-12.js"></script>
+  <script src="../src/maps/quartel-recepcao.js"></script>
+  <script src="../src/maps/quartel-salao-geral.js"></script>
+  <script src="../src/maps/quartel-biblioteca.js"></script>
+  <script src="../src/maps/quartel-vestiario.js"></script>
+  <script src="../src/maps/quartel-escritorio.js"></script>
+  <script src="../src/maps/quartel-treinamento.js"></script>
+  <script src="../src/maps/quartel-simulacao.js"></script>
+  <script src="../src/maps/quartel-treino-fogo.js"></script>
+  <script src="../src/maps/igreja.js"></script>
+  <script src="../src/maps/mapas.js"></script>
+  <script src="../src/engine/ui/medidor.js"></script>
+  <script src="../src/engine/ui/item-b.js"></script>
+  <script src="../src/engine/ui/janela.js"></script>
+  <script src="../src/engine/ui/caixa-texto.js"></script>
+  <script src="../src/engine/ui/escolha.js"></script>
+  <script src="../src/engine/ui/carteira.js"></script>
+  <script src="../src/engine/ui/formulario.js"></script>
+  <script src="../src/engine/ui/loja-rondon.js"></script>
+  <script src="../src/engine/ui/computador.js"></script>
+  <script src="../src/engine/ui/radio.js"></script>
+  <script src="../src/engine/ui/missao-concluida.js"></script>
+  <script src="../src/engine/scenes/fase.js"></script>
+  <script src="../src/engine/scenes/menu.js"></script>
+  <script src="../src/engine/scenes/abertura.js"></script>
+  <script src="../src/engine/scenes/titulo.js"></script>
+  <script src="../src/engine/scenes/game-over.js"></script>
+  <script src="../src/data/viatura-creditos.js"></script>
+  <script src="../src/engine/scenes/creditos.js"></script>
+  <script src="../src/engine/main.js"></script>
+</body>
+</html>

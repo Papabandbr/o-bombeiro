@@ -1,0 +1,14 @@
+# sistema e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+.claude/
+
+# só na pasta de desenvolvimento, nunca no repositório público
+docs/
+tools/
+*.cmd
+*.ps1
