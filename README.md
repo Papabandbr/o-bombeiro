@@ -12,6 +12,15 @@ Jogo de aventura em pixel art, com visão de cima, no estilo dos clássicos de 8
 
 No computador, também dá para baixar o projeto (**Code → Download ZIP**), extrair a pasta e abrir o arquivo `index.html` no navegador.
 
+### Instalar no celular (opcional)
+
+O jogo funciona direto pelo link, sem instalar. Quem quiser pode pôr o ícone na tela inicial e jogar também sem internet:
+
+- **Android (Chrome):** abra o link, toque no menu **⋮** e em **Adicionar à tela inicial** ou **Instalar app**.
+- **iPhone (Safari):** abra o link, toque em **Compartilhar** e em **Adicionar à Tela de Início**.
+
+Depois, abra o jogo pelo ícone uma vez ainda com internet e espere a tela inicial aparecer. O jogo fica guardado no aparelho e se atualiza sozinho quando houver internet.
+
 ### Controles
 
 | Ação | Teclado | Celular |
@@ -31,6 +40,7 @@ JavaScript puro e Canvas 2D, sem bibliotecas e sem etapa de compilação. Os gr�
 
 ```
 index.html         página de entrada (abre public/index.html)
+sw.js              guarda o jogo no aparelho, para jogar sem internet
 public/            a página do jogo
 src/
   engine/          motor: cenas, sistemas (fogo, jato, áudio, save...) e interface
