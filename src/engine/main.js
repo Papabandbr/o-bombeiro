@@ -239,15 +239,17 @@ window.addEventListener('DOMContentLoaded', () => {
         // convocado para a promoção, a prova só é liberada com o terço rezado E o jogo salvo
         // a primeira reza do treinamento: 2 s depois vem o protocolo do sargento (ver
         // vigiarOracao em engine/scenes/fase.js)
-        if (equipamento.oracao === 'recebeu') equipamento.oracao = 'rezou';
-        // no treinamento, como numa missão, rezar não salva; a exceção é a reza que o sargento
-        // cobra no pátio, depois da caixa ("Você já rezou o terço hoje?"): ela salva o jogo
-        // já com a reza feita, e o jogo carregado daí segue para a aula do rádio
+        const primeiraReza = equipamento.oracao === 'recebeu';
+        if (primeiraReza) equipamento.oracao = 'rezou';
+        // no treinamento, como numa missão, rezar não salva; as exceções são as rezas que o
+        // sargento manda o recruta fazer, que salvam o jogo já com a reza feita: a primeira, em
+        // forma no vestiário (o jogo carregado daí segue para o protocolo), e a que ele cobra no
+        // pátio, depois da caixa ("Você já rezou o terço hoje?"; daí segue para a aula do rádio)
         const rezaDoPatio = equipamento.etapaPatio === 'reza';
         if (rezaDoPatio) equipamento.etapaPatio = 'rezouPatio';
         // a compra de Natal que não cumpriu a quest 2 (equip.quest2 'fracasso') também trava o
         // jogo salvo: o que vem é a bronca do sargento e o fim de jogo
-        if (!CentralRadio.ligada() && (!emTreinamento(equipamento) || rezaDoPatio)
+        if (!CentralRadio.ligada() && (!emTreinamento(equipamento) || primeiraReza || rezaDoPatio)
           && equipamento.quest2 !== 'fracasso') {
           Missoes.rezar();
           // de soldado para cima, rezar depois de atender a missão libera a partida pela recepção

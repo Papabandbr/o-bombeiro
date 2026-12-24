@@ -83,7 +83,8 @@ function temTerco(equip) {
 }
 
 // o treinamento do recruta (de "o treinamento de vocês vai começar", no vestiário, em diante):
-// como numa missão, não dá para salvar o jogo nem rezar salva
+// como numa missão, não dá para salvar o jogo nem rezar salva (a não ser nas rezas que o sargento
+// manda fazer: ver a ação 'rezar' em engine/main.js)
 // (encerrada a parte 1, equip.treinoParte1, volta a salvar até a próxima parte começar)
 // (e a última parte, a do combate a incêndio, também não salva: ver equip.treinoFinal)
 function emTreinamento(equip) {
