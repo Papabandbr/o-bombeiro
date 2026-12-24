@@ -3,7 +3,7 @@
 // navegador então baixa a versão nova, que passa a valer na próxima vez que o jogo abrir.
 
 const PREFIXO = 'o-bombeiro-';
-const GUARDADO = `${PREFIXO}14db823f16`;
+const GUARDADO = `${PREFIXO}cc91ffee98`;
 const ARQUIVOS = [
   'assets/audio/sfx/cat-meow.mp3',
   'assets/sprites/logos/papa-band-br.png',

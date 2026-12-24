@@ -5,14 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="O Bombeiro: jogo de aventura em pixel art para jogar no navegador, no computador ou no celular.">
 <title>O Bombeiro</title>
-<script>location.replace('public/index.html');</script>
 <noscript><meta http-equiv="refresh" content="0; url=public/index.html"></noscript>
 <style>
-  body { margin: 0; padding: 24px; background: #101018; color: #f8f8f8; font-family: monospace; text-align: center; }
+  body { margin: 0; padding: 32px 20px; background: #101018; color: #f8f8f8; font: 18px/1.6 monospace; }
+  main { max-width: 620px; margin: 0 auto; }
+  h1 { color: #f8d030; font-size: 26px; }
   a { color: #f8d030; }
 </style>
 </head>
 <body>
-  <p><a href="public/index.html">Jogar O Bombeiro</a></p>
+  <main id="aviso" hidden>
+    <h1>Falta extrair o jogo</h1>
+    <p>Esta página foi aberta sem os outros arquivos do jogo. Isso acontece quando ela é aberta de dentro do arquivo ZIP.</p>
+    <ol>
+      <li>Feche esta página e volte à pasta onde está o arquivo ZIP.</li>
+      <li>Clique nele com o botão direito e escolha <strong>Extrair Tudo...</strong></li>
+      <li>Abra a pasta extraída e clique duas vezes em <strong>index.html</strong>.</li>
+    </ol>
+    <p>Com internet, também dá para <a href="https://papabandbr.github.io/o-bombeiro/">jogar direto pelo site</a>.</p>
+  </main>
+  <script>
+    const jogar = () => location.replace('public/index.html');
+    if (location.protocol === 'file:') {
+      // aberto do disco: confere se o resto do jogo está junto (dentro do ZIP, não está)
+      const teste = new Image();
+      teste.onload = jogar;
+      teste.onerror = () => { document.getElementById('aviso').hidden = false; };
+      teste.src = 'public/icones/icone-32.png';
+    } else {
+      jogar();
+    }
+  </script>
 </body>
 </html>

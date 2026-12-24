@@ -10,7 +10,11 @@ Jogo de aventura em pixel art, com visão de cima, no estilo dos clássicos de 8
 
 **[Jogar agora no navegador](https://papabandbr.github.io/o-bombeiro/)**
 
-No computador, também dá para baixar o projeto (**Code → Download ZIP**), extrair a pasta e abrir o arquivo `index.html` no navegador.
+### No computador, sem internet
+
+1. Baixe o projeto em **Code → Download ZIP**.
+2. Clique no ZIP com o botão direito e escolha **Extrair Tudo...** Sem extrair, o jogo não abre.
+3. Abra a pasta extraída e clique duas vezes em `index.html`.
 
 ### Instalar no celular (opcional)
 

@@ -20,6 +20,18 @@ const Abertura = (function () {
   let acabou = false;
   let textoApresenta = null;
 
+  // onde o logo está dentro do PNG: aberto direto do disco (file://), o navegador não deixa ler
+  // os pixels da imagem, e o corte usa estas medidas
+  const CORTE_LOGO = { x0: 0, y0: 113, x1: 493, y1: 311 };
+
+  function pixelsDe(g, w, h) {
+    try {
+      return g.getImageData(0, 0, w, h).data;
+    } catch (e) {
+      return null;
+    }
+  }
+
   // corta as bordas pretas do PNG e reduz com suavização (o logo é de traço liso, e
   // o vizinho mais próximo deixaria as letras serrilhadas na tela de 256x192)
   function prepararLogo(img) {
@@ -28,9 +40,10 @@ const Abertura = (function () {
     c.height = img.naturalHeight;
     const g = c.getContext('2d');
     g.drawImage(img, 0, 0);
-    const { data } = g.getImageData(0, 0, c.width, c.height);
+    const data = pixelsDe(g, c.width, c.height);
     let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
-    for (let y = 0; y < c.height; y++) {
+    if (!data) ({ x0, y0, x1, y1 } = CORTE_LOGO);
+    for (let y = 0; data && y < c.height; y++) {
       for (let x = 0; x < c.width; x++) {
         const i = (y * c.width + x) * 4;
         if (data[i] + data[i + 1] + data[i + 2] > 48) {
