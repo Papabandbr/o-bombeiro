@@ -8,7 +8,7 @@ Jogo de aventura em pixel art, com visão de cima, no estilo dos clássicos de 8
 
 ## Como jogar
 
-Com o GitHub Pages ligado, basta abrir o endereço do site do repositório.
+**[Jogar agora no navegador](https://papabandbr.github.io/o-bombeiro/)**
 
 No computador, também dá para baixar o projeto (**Code → Download ZIP**), extrair a pasta e abrir o arquivo `index.html` no navegador.
 
